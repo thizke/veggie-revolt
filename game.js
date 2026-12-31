@@ -191,7 +191,7 @@ const SIG={ok:'<svg class="sg" viewBox="0 0 24 24" aria-hidden="true"><circle cx
 // Boutique de pastèques, à part de l'arbre.
 function bout(){open('bout');$('ma').hidden=!ADM.dispo;$('mn').textContent=save.mel;$('mb').disabled=save.pep<60;for(const e of document.querySelectorAll('.pep'))e.textContent=save.pep}
 const arbre=()=>{fromLobby=false;pick=-1;vu='';shop()};
-$('garden').onclick=$('wall').onclick=arbre;$('boutb').onclick=bout;$('es2').onclick=()=>{if(essaiLibre()){fromLobby=false;sel=D.bs;pick=mes(sel).length?D.i0:-1;vu='';return shop()}const c=$('es2').classList.contains('fst')&&conseil([sel]);pick=c?c[1]:-1;vu='';shop()};$('mb').onclick=()=>{if(save.pep<60)return;save.pep-=60;save.mel++;store(save);snd('coin');bout()};
+$('garden').onclick=$('wall').onclick=arbre;$('boutb').onclick=bout;$('es2').onclick=()=>{if(essaiLibre()){fromLobby=false;sel=D.bs;pick=mes(sel).length?D.i0:-1;vu='';return shop()}const c=$('es2').classList.contains('cons')&&conseil([sel]);pick=c?c[1]:-1;vu='';shop()};$('mb').onclick=()=>{if(save.pep<60)return;save.pep-=60;save.mel++;store(save);snd('coin');bout()};
 // Publicité récompensée : le bouton n'existe que si un portail est prêt, et la récompense n'arrive que si la pub est allée au bout.
 const recompense=async(b,f)=>{if(b.disabled)return;b.disabled=true;const ok=await ADM.rewardedBreak();b.disabled=false;if(ok){f();store(save);snd('up')}};
 $('ma').onclick=()=>recompense($('ma'),()=>{save.mel++;store(save);bout();ui()});
@@ -210,14 +210,15 @@ let une='';function finish(){if(mode==='arena')return arenaEnd();gain=0;const li
  $('et').textContent=du?(won?TX.defW:TX.defP):fr?(won?TX.legW:TX.lapW):won?(!dj&&L===LV.length-1?TX.tout:!dj&&L%16===15?TX.lib(REG[L/16|0].n):TX.vic):TX.sal;$('es').textContent=won&&!fr?'★'.repeat(s)+'☆'.repeat(3-s):'';
  $('ed').textContent=won?TX.surv(a,w.n1)+(fr||s>2?'':' '+TX.moins):TX.rest(b)+(fr?'':' '+TX.autre);
  une=headline({won,a,b,n1:w.n1,t:w.t,fl:flung,strike,mvp});$('gh').textContent=une;const k=mvp.kl||0;$('gm').hidden=!k;if(k){$('gi').src=pic(mvp.t);$('gn').textContent=WHO[mvp.t][Math.abs(Math.round(mvp.ph*100))%3];$('gk').textContent=TX.hero(U[mvp.t].n,k)}
- if(!fr){const q=koK();if(won)delete save.ko[q];else{save.ko[q]=(save.ko[q]||0)+1;if(help())$('ed').textContent=TX.rest(b)+' '+TX.genF}let bonus=0,why=TX.prime;if(won){if(w.me.every(u=>bt(u.t)==='car'))st.mo=1;if(a===1)st.so=1;if(a===w.n1)st.np=1}
-  if(dj){if(won&&save.day.d!==D.d){save.day={d:D.d,c:save.day.d===D.d-1?save.day.c+1:1};st.dj++;bonus=60+15*Math.min(7,save.day.c);why=TX.primeJ}}
+ if(!fr){const q=koK();if(won)delete save.ko[q];else{save.ko[q]=(save.ko[q]||0)+1;if(help())$('ed').textContent=TX.rest(b)+' '+TX.genF}let bonus=0;if(won){if(w.me.every(u=>bt(u.t)==='car'))st.mo=1;if(a===1)st.so=1;if(a===w.n1)st.np=1}
+  if(dj){if(won&&save.day.d!==D.d){save.day={d:D.d,c:save.day.d===D.d-1?save.day.c+1:1};st.dj++;bonus=60+15*Math.min(7,save.day.c)}}
   else if(won){bonus=prize(L,!save.stars[L]);save.max=Math.max(save.max,Math.min(LV.length-1,L+1));save.stars[L]=Math.max(save.stars[L]||0,s);for(let i=0;i<LV.length;i++)save.stars[i]??=0}
-  if(won&&mode==='camp'){const n=w.n1,o=save.min[L];lig.push(!o?TX.min1(leg(n)):n<o?TX.min2(leg(n),o):TX.min3(leg(n),o));save.min[L]=Math.min(o||99,n)}const bl=bilan('c');if(bl)lig.push(bl);
-  if(dj&&essaiLibre())lig.push(TX.essF(U[D.f].n));save.pep+=gain=earn+bonus;$('pay').textContent=TX.pep(earn+bonus)+(bonus?TX.dont(bonus,why):'')}
+  if(won&&mode==='camp'){const n=w.n1,o=save.min[L];if(o&&n<o)lig.unshift(TX.min2(leg(n),o));else if(s>2)lig.push(o?TX.min3(leg(n),o):TX.min1(leg(n)));save.min[L]=Math.min(o||99,n)}const bl=bilan('c');if(bl.includes(TX.recN))lig.unshift(bl);
+  if(dj&&essaiLibre())lig.push(TX.essF(U[D.f].n));save.pep+=gain=earn+bonus;$('pay').textContent=TX.pep(gain);$('pay').hidden=!gain}
  $('dbl').hidden=!gain||!ADM.dispo;$('dbl').textContent=TX.pub(gain);
- if(fr&&serM>1)lig.push(TX.ser(serM,nb(pts)));$('rec').innerHTML=lig.map(x=>`<span>${x}</span>`).join('');$('rec').hidden=!lig.length;
- store(save);ui();$('next').hidden=mode!=='camp'||!won||L===LV.length-1;$('again').textContent=fr&&!du?TX.modi:won?TX.rej:TX.ree;{const g=!won&&mode==='camp'&&conseil([...new Set(w.me.map(u=>bt(u.t)))]);if(g)sel=g[0];$('es2').textContent=g?TX.arrB:TX.arbre;$('es2').className='b'+(g?' go fst':'');$('again').className='b'+($('next').hidden&&!g?' go':'')}$('es2').hidden=fr;$('share').textContent=TX.copU;SND.music('calm');open('end')}
+ if(fr&&serM>1)lig.push(TX.ser(serM,nb(pts)));// Une seule phrase à la fois : la plus belle nouvelle, sinon le résultat.
+ $('rec').textContent=lig[0]||'';$('rec').hidden=!lig.length;$('ed').hidden=!!lig.length;
+ store(save);ui();$('next').hidden=mode!=='camp'||!won||L===LV.length-1;$('again').textContent=fr&&!du?TX.modi:won?TX.rej:TX.ree;{const g=!won&&mode==='camp'&&conseil([...new Set(w.me.map(u=>bt(u.t)))]);if(g)sel=g[0];$('es2').textContent=g?TX.arrB:TX.arbre;$('es2').className='b'+(g?' cons':'');$('again').className='b'+($('next').hidden?' go':'')}$('es2').hidden=fr;$('share').textContent=TX.copU;SND.music('calm');open('end')}
 $('share').onclick=async()=>{const t=TX.partage({une,mode,jour:mode==='day'?D.d:0,nom:mode==='day'?D.M.n:LV[L].n,no:L+1,won,s:Math.round(w.t),a:alive(w,1),n:w.n1,fl:flung,ser:serM});try{await navigator.clipboard.writeText(t);$('share').textContent=TX.cop}catch{$('share').textContent=TX.copR}};
 $('next').onclick=apres(()=>level(L+1));$('again').onclick=apres(replay);
 // Doigt et souris
@@ -278,7 +279,7 @@ function arenaTick(dt){if(A.stop>0){A.stop-=dt;return}acc+=dt;while(acc>1/60&&!w
 function score(v){const a=save.ar,d=v===1?30:v===3?0:-Math.min(a.t,a.t<600?20:30);save.pep+=v===1?40:15;a.t+=d;if(v===1){a.w++;a.s++}else if(v!==3){a.l++;a.s=0}const o=a.best;a.best=Math.max(a.best,a.t);store(save);return[d,o]}
 function why(){const s=w.D.s[1].st,n=s.n||1;if(s.rot>1)return TX.w1(s.rot);if(s.full>12)return TX.w2(Math.round(s.full));if(s.yg/n>.6)return TX.w3;if(s.big/n>.7&&w.t<80)return TX.w4;return TX.w5}
 function arenaEnd(){const bl=bilan('d'),v=w.D.win;jauge(v);const a=save.ar,i0=lgi(a.t),[d,b0]=score(v),i=lgi(a.t),l=LG[i],s=w.D.s[1].st,nw=VEG.filter(t=>OPEN[t]>b0&&OPEN[t]<=a.best);ui();$('ae').style.setProperty('--l',l[2]);$('aei').src=PIC[l[3]]||'';$('aet').textContent=v===3?TX.ega:won?(i>i0?TX.ligN:TX.vic):TX.sal;$('ael').textContent=l[0];$('aes').textContent=`${TX.tro(a.t)} (${d>=0?'+':'−'}${Math.abs(d)})`;
- $('aew').textContent=nw.length?TX.nouv(nw.map(t=>U[t].n)):won?(a.s>1?TX.suite(a.s)+' ':'')+(s.big?TX.geants(s.big):TX.geant0):v===3?TX.nul:why();if(bl)$('aew').textContent+=' '+bl;gainD=won?40:15;$('aep').textContent=TX.pep(gainD);$('adbl').hidden=!ADM.dispo;$('adbl').textContent=TX.pub(gainD);$('aec').textContent=TX.copSc;SND.music('calm');open('aend')}
+ $('aew').textContent=nw.length?TX.nouv(nw.map(t=>U[t].n)):won?(a.s>1?TX.suite(a.s)+' ':'')+(s.big?TX.geants(s.big):TX.geant0):v===3?TX.nul:why();if(!nw.length&&bl.includes(TX.recN))$('aew').textContent=bl;gainD=won?40:15;$('aep').textContent=TX.pep(gainD);$('adbl').hidden=!ADM.dispo;$('adbl').textContent=TX.pub(gainD);$('aec').textContent=TX.copSc;SND.music('calm');open('aend')}
 $('arb').onclick=()=>save.ar.w+save.ar.l?lobby():arenaGo();$('ago').onclick=apres(arenaGo);$('aer').onclick=apres(arenaGo);$('adbl').onclick=()=>recompense($('adbl'),()=>{if(!gainD)return;save.pep+=gainD;$('aep').textContent=TX.pep(gainD*2)+' !';gainD=0;$('adbl').hidden=true;ui()});$('aed').onclick=lobby;$('ask').onclick=()=>{skins();duSalon=true};$('aeh').onclick=home;$('aet2').onclick=arbre;$('atr').onclick=()=>{arbre();fromLobby=true};
 $('aec').onclick=async()=>{const a=save.ar,t=TX.score(LG[lgi(a.t)][0],a);try{await navigator.clipboard.writeText(t);$('aec').textContent=TX.cop}catch{$('aec').textContent=TX.copR}};
 // Plantations, clôture, équipes et barres de vie
